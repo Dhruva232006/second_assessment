@@ -1,7 +1,7 @@
 
 package com.simple_calculator_jenkins1;
 
-public class Calculator {
+public class Calci {
     public int add(int a, int b) { 
         return a + b; 
     }
@@ -10,7 +10,7 @@ public class Calculator {
     }
 
     public static void main(String[] args) {
-        Calculator calc = new Calculator();
+        Calci calc = new Calci();
         System.out.println("--- Simple Calculator Execution ---");
         System.out.println("Addition (5 + 3): " + calc.add(5, 3));
         System.out.println("Subtraction (5 - 3): " + calc.subtract(5, 3));
