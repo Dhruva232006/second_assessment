@@ -1,169 +1,70 @@
 
 pipeline {
+
     agent any
 
-    // Use tools configured in Jenkins
+    // Tools configured in Jenkins
     tools {
         jdk 'JDK 25'
         maven 'Maven-3.10'
     }
 
-    environment {
-        DOCKER_REPO = 'dhruvam02/calculator-jenkins'
-    }
-
     stages {
 
+        // 1. Checkout source code from GitHub
         stage('SCM Synchronization') {
             steps {
-                echo 'Pulling latest code changes from Git repository...'
+                echo 'Pulling latest code from GitHub...'
                 checkout scm
             }
         }
 
+        // 2. Validate Maven project
         stage('Static Verification') {
             steps {
-                echo 'Checking Maven project layout rules...'
+                echo 'Checking Maven project structure...'
                 bat 'mvn validate'
             }
         }
 
+        // 3. Compile and execute test cases
         stage('Compilation & Automated Testing') {
             steps {
-                echo 'Compiling class layers and verifying test logic stability...'
+                echo 'Compiling Java code and running test cases...'
                 bat 'mvn clean package'
             }
 
             post {
                 always {
-                    echo 'Publishing Unit Test trends to Jenkins Dashboard...'
+                    echo 'Publishing Unit Test results to Jenkins Dashboard...'
                     junit '**/target/surefire-reports/*.xml'
                 }
             }
         }
 
-        // NEW: SonarQube Analysis
+        // 4. SonarQube Code Analysis
         stage('SonarQube Analysis') {
             steps {
                 echo 'Starting SonarQube code analysis...'
 
                 withSonarQubeEnv('SonarQube-Local') {
-    bat 'mvn sonar:sonar'
-}
+                    bat 'mvn sonar:sonar'
+                }
 
                 echo 'SonarQube analysis completed successfully!'
-                echo 'View report at http://localhost:9000'
-            }
-        }
-
-        stage('Docker Image Build') {
-            steps {
-                echo 'Building Docker Image...'
-                bat 'docker build -t %DOCKER_REPO%:%BUILD_NUMBER% .'
-            }
-        }
-
-        stage('Docker Image Tag') {
-            steps {
-                echo 'Tagging Docker Image...'
-                bat 'docker tag %DOCKER_REPO%:%BUILD_NUMBER% %DOCKER_REPO%:latest'
-            }
-        }
-
-        stage('Docker Hub Credential Verification') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
-                    )
-                ]) {
-                    bat '''
-                        @echo off
-
-                        echo Checking Jenkins credentials...
-
-                        echo Docker Username: %DOCKER_USERNAME%
-
-                        echo Testing Docker Hub authentication using PowerShell...
-
-                        powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$env:DOCKER_PASSWORD | docker login --username $env:DOCKER_USERNAME --password-stdin; exit $LASTEXITCODE"
-
-                        if errorlevel 1 (
-                            echo Jenkins Docker authentication failed!
-                            exit /b 1
-                        )
-
-                        echo Jenkins Docker authentication successful!
-
-                        docker logout
-
-                        exit /b 0
-                    '''
-                }
-            }
-        }
-
-        stage('Push to Docker Hub') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
-                    )
-                ]) {
-                    bat '''
-                        @echo off
-
-                        echo Logging in to Docker Hub...
-
-                        powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$env:DOCKER_PASSWORD | docker login --username $env:DOCKER_USERNAME --password-stdin; exit $LASTEXITCODE"
-
-                        if errorlevel 1 exit /b 1
-
-                        echo.
-                        echo Pushing build-number image...
-
-                        docker push %DOCKER_REPO%:%BUILD_NUMBER%
-
-                        if errorlevel 1 (
-                            echo Build-number image push failed!
-                            docker logout
-                            exit /b 1
-                        )
-
-                        echo.
-                        echo Pushing latest image...
-
-                        docker push %DOCKER_REPO%:latest
-
-                        if errorlevel 1 (
-                            echo Latest image push failed!
-                            docker logout
-                            exit /b 1
-                        )
-
-                        echo.
-                        echo Both images pushed successfully!
-
-                        docker logout
-
-                        exit /b 0
-                    '''
-                }
+                echo 'View your report at http://localhost:9000'
             }
         }
     }
 
     post {
+
         success {
-            echo 'Build, testing, SonarQube analysis and Docker deployment completed!'
+            echo 'SUCCESS: Build, Testing and SonarQube Analysis completed!'
         }
 
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo 'FAILURE: Pipeline failed. Check Console Output.'
         }
     }
 }
