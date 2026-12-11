@@ -44,17 +44,16 @@ pipeline {
 
         // 4. SonarQube Code Analysis
         stage('SonarQube Analysis') {
-            steps {
-                echo 'Starting SonarQube code analysis...'
+    steps {
+        echo 'Starting SonarQube analysis for second_assessment...'
 
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat 'mvn sonar:sonar'
-                }
-
-                echo 'SonarQube analysis completed successfully!'
-                echo 'View your report at http://localhost:9000'
-            }
+        withSonarQubeEnv('SonarQube-Local') {
+            bat 'mvn sonar:sonar'
         }
+
+        echo 'SonarQube analysis completed successfully!'
+    }
+}
     }
 
     post {
