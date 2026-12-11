@@ -47,9 +47,9 @@ pipeline {
             steps {
                 echo 'Starting SonarQube code analysis...'
 
-                withSonarQubeEnv('SonarQube') {
-                    bat 'mvn sonar:sonar'
-                }
+                withSonarQubeEnv('SonarQube-Local') {
+    bat 'mvn sonar:sonar'
+}
 
                 echo 'SonarQube analysis completed successfully!'
                 echo 'View report at http://localhost:9000'
